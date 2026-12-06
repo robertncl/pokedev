@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { artworkUrl, padId, shinyArtworkUrl, STAT_KEYS, thumbUrl } from '../constants.js';
 import { fetchDetails, getPokemon } from '../data.js';
 import { useI18n } from '../i18n/index.js';
@@ -6,6 +6,7 @@ import EvolutionChain from './EvolutionChain.jsx';
 import { CloseIcon, HeartIcon, SparklesIcon } from './Icons.jsx';
 import StatBar from './StatBar.jsx';
 import TypeBadge from './TypeBadge.jsx';
+import { useModalDialog } from './useModalDialog.js';
 
 // The detail record for `id` in `locale`: `details` is null while loading,
 // `error` is set if the request failed, and `retry` refetches.
@@ -37,20 +38,6 @@ function useDetails(id, locale) {
   return { ...current, retry };
 }
 
-// Plays the exit transition (`[data-closing]` in index.css) before closing.
-// Exit transitions on the top layer aren't supported everywhere, so this
-// works the same in every browser instead of relying on them.
-async function closeWithTransition(dialog) {
-  if (!dialog.open || dialog.hasAttribute('data-closing')) return;
-  dialog.setAttribute('data-closing', '');
-  const transitions = (dialog.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.effect?.target === dialog);
-  await Promise.race([
-    Promise.allSettled(transitions.map((a) => a.finished)),
-    new Promise((resolve) => setTimeout(resolve, 500)),
-  ]);
-  dialog.close();
-}
-
 function Fact({ label, value }) {
   return (
     <div className="fact">
@@ -64,35 +51,13 @@ export default function DetailModal({ id, isFavorite, onToggleFavorite, onClose,
   const { t, locale, dataLocale, pokemonName, abilityName, formatNumber, formatUnit } = useI18n();
   const pokemon = getPokemon(id);
   const name = pokemonName(pokemon);
-  const dialogRef = useRef(null);
   const { details, error, retry } = useDetails(id, dataLocale);
   // Keyed by id so navigating to another Pokémon resets to regular artwork.
   const [shinyId, setShinyId] = useState(null);
   const shiny = shinyId === id;
   const [loadedArt, setLoadedArt] = useState(() => new Set());
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog.open) dialog.showModal();
-  }, []);
-
-  const requestClose = () => closeWithTransition(dialogRef.current);
-
-  // Esc, and backdrop clicks via closedby="any", arrive as cancel events:
-  // route them through the animated close.
-  const handleCancel = (e) => {
-    e.preventDefault();
-    requestClose();
-  };
-
-  // Light dismiss where `closedby` isn't supported: backdrop clicks target the
-  // dialog itself, outside its box.
-  const handleClick = (e) => {
-    if ('closedBy' in HTMLDialogElement.prototype || e.target !== e.currentTarget) return;
-    const box = e.currentTarget.getBoundingClientRect();
-    const inside = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
-    if (!inside) requestClose();
-  };
+  const { requestClose, dialogProps } = useModalDialog();
 
   // Full-size artwork comes from GitHub. Until it arrives, show what's already
   // cached: the regular artwork when switching to shiny, else the thumbnail.
@@ -132,13 +97,10 @@ export default function DetailModal({ id, isFavorite, onToggleFavorite, onClose,
 
   return (
     <dialog
-      ref={dialogRef}
+      {...dialogProps}
       className="modal"
-      closedby="any"
       aria-label={t('detail.label', { name })}
-      onCancel={handleCancel}
       onClose={onClose}
-      onClick={handleClick}
     >
       <div className="modal-body">
         <div className="modal-header">

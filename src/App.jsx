@@ -6,6 +6,7 @@ import { useI18n } from './i18n/index.js';
 import { normalize } from './search.js';
 import { useCart } from './shop/cart.js';
 import { useView } from './view.js';
+import CartDialog from './components/CartDialog.jsx';
 import DetailModal from './components/DetailModal.jsx';
 import Header from './components/Header.jsx';
 import Pokeball from './components/Pokeball.jsx';
@@ -29,6 +30,7 @@ export default function App() {
   const [showFavorites, setShowFavorites] = useState(false);
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState(null);
+  const [cartOpen, setCartOpen] = useState(false);
   const searchRef = useRef(null);
   const sentinelRef = useRef(null);
 
@@ -118,6 +120,7 @@ export default function App() {
       <Header
         view={view}
         cartCount={cartCount}
+        onOpenCart={() => setCartOpen(true)}
         search={view === 'shop' ? shopSearch : search}
         onSearchChange={view === 'shop' ? setShopSearch : handleSearch}
         searchRef={searchRef}
@@ -188,6 +191,8 @@ export default function App() {
           onNavigate={setSelectedId}
         />
       )}
+
+      {cartOpen && <CartDialog onClose={() => setCartOpen(false)} />}
     </>
   );
 }

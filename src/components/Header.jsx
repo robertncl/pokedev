@@ -49,6 +49,7 @@ function ViewNav({ view }) {
 export default function Header({
   view = 'pokedex',
   cartCount = 0,
+  onOpenCart,
   search,
   onSearchChange,
   searchRef,
@@ -112,15 +113,16 @@ export default function Header({
             </span>
           )}
           <span className="indicator-anchor">
-            <a
+            <button
+              type="button"
               className="icon-button lg"
               data-variant="default"
-              href={viewHref('shop')}
+              onClick={onOpenCart}
               aria-label={t('cart.status', { count: formatNumber(cartCount) })}
-              title={t('cart.status', { count: formatNumber(cartCount) })}
+              title={t('cart.open')}
             >
               <CartIcon size={20} />
-            </a>
+            </button>
             {cartCount > 0 && (
               <span className="indicator" aria-hidden="true">
                 {formatNumber(cartCount)}
