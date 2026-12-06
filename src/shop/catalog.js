@@ -1,4 +1,6 @@
-import { POKEDEX } from '../data.js';
+// The bundled snapshot itself rather than data.js's POKEDEX, so the catalog
+// stays the same when tests mock a shorter Pokédex.
+import POKEDEX from '../data/pokedex.json';
 
 // The demo store's catalog: simulated SKUs for trading cards, sealed product
 // and merchandise. Nothing here is for sale. The expansions are made up, and
