@@ -25,6 +25,10 @@ if (typeof window !== 'undefined') {
     };
   }
 
+  // jsdom logs "not implemented" for scrolling; the app only scrolls to the
+  // top when switching pages.
+  window.scrollTo = () => {};
+
   // index.html's color-scheme meta, which the theme toggle drives.
   const meta = document.createElement('meta');
   meta.name = 'color-scheme';

@@ -3,37 +3,26 @@ import { PAGE_SIZE } from './constants.js';
 import { POKEDEX } from './data.js';
 import { useFavorites } from './hooks.js';
 import { useI18n } from './i18n/index.js';
+import { normalize } from './search.js';
+import { useCart } from './shop/cart.js';
+import { useView } from './view.js';
 import DetailModal from './components/DetailModal.jsx';
 import Header from './components/Header.jsx';
 import Pokeball from './components/Pokeball.jsx';
 import PokemonCard from './components/PokemonCard.jsx';
+import Shop from './components/Shop.jsx';
 import TypeFilter from './components/TypeFilter.jsx';
-
-// Arabic-Indic, Persian, Devanagari and Bengali digits.
-const NATIVE_DIGITS = /[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f\u09e6-\u09ef]/g;
-const DIGIT_ZEROS = [0x660, 0x6f0, 0x966, 0x9e6];
-
-// Folds what shouldn't matter when searching: case, accents ("flabebe" finds
-// Flabébé), full-width characters, hiragana vs katakana, native digits,
-// spaces and punctuation.
-const normalize = (value) =>
-  value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60))
-    .replace(NATIVE_DIGITS, (c) => {
-      const code = c.charCodeAt(0);
-      return String(code - DIGIT_ZEROS.find((zero) => code >= zero && code <= zero + 9));
-    })
-    .replace(/[^\p{L}\p{M}\p{N}]/gu, '');
 
 export default function App() {
   const i18n = useI18n();
   const { t, formatNumber } = i18n;
   const [favorites, toggleFavorite] = useFavorites();
+  const view = useView();
+  const cart = useCart();
+  const cartCount = useMemo(() => [...cart.values()].reduce((sum, n) => sum + n, 0), [cart]);
   const [search, setSearch] = useState('');
+  // The header's search box searches whichever page is showing.
+  const [shopSearch, setShopSearch] = useState('');
   // The input updates immediately; the grid catches up at lower priority.
   const query = useDeferredValue(normalize(search));
   const [selectedType, setSelectedType] = useState('');
@@ -94,6 +83,15 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // A new page starts at the top. Skipped on the first render, which keeps
+  // the browser's own scroll restoration.
+  const shownView = useRef(view);
+  useEffect(() => {
+    if (shownView.current === view) return;
+    shownView.current = view;
+    window.scrollTo(0, 0);
+  }, [view]);
+
   const handleSearch = (value) => {
     setSearch(value);
     setPage(1);
@@ -118,51 +116,59 @@ export default function App() {
   return (
     <>
       <Header
-        search={search}
-        onSearchChange={handleSearch}
+        view={view}
+        cartCount={cartCount}
+        search={view === 'shop' ? shopSearch : search}
+        onSearchChange={view === 'shop' ? setShopSearch : handleSearch}
         searchRef={searchRef}
         showFavorites={showFavorites}
         onToggleFavorites={handleToggleFavorites}
         favoriteCount={favorites.size}
       />
       <div className="container">
-        <TypeFilter selected={selectedType} onSelect={handleSelectType} />
+        {view === 'shop' ? (
+          <Shop search={shopSearch} onClearSearch={() => setShopSearch('')} />
+        ) : (
+          <>
+            <TypeFilter selected={selectedType} onSelect={handleSelectType} />
 
-        <main>
-          {visible.length === 0 ? (
-            <div className="empty">
-              <Pokeball size={56} />
-              <p>{t(showFavorites ? 'results.emptyFavorites' : 'results.empty')}</p>
-              <button type="button" className="button" onClick={handleClearFilters}>
-                {t('results.clear')}
-              </button>
-            </div>
-          ) : (
-            <>
-              <p className="results">
-                {t('results.count', { shown: formatNumber(slice.length), total: formatNumber(visible.length) })}
-              </p>
-              <div className="grid">
-                {slice.map((p, i) => (
-                  <PokemonCard
-                    key={p.id}
-                    pokemon={p}
-                    index={i}
-                    isFavorite={favorites.has(p.id)}
-                    onToggleFavorite={toggleFavorite}
-                    onSelect={setSelectedId}
-                  />
-                ))}
-              </div>
-              {hasMore && (
-                <div ref={sentinelRef} className="loading-more">
-                  <Pokeball size={26} spinning />
-                  {t('results.loadingMore')}
+            <main>
+              {visible.length === 0 ? (
+                <div className="empty">
+                  <Pokeball size={56} />
+                  <p>{t(showFavorites ? 'results.emptyFavorites' : 'results.empty')}</p>
+                  <button type="button" className="button" onClick={handleClearFilters}>
+                    {t('results.clear')}
+                  </button>
                 </div>
+              ) : (
+                <>
+                  <p className="results">
+                    {t('results.count', { shown: formatNumber(slice.length), total: formatNumber(visible.length) })}
+                  </p>
+                  <div className="grid">
+                    {slice.map((p, i) => (
+                      <PokemonCard
+                        key={p.id}
+                        pokemon={p}
+                        index={i}
+                        isFavorite={favorites.has(p.id)}
+                        onToggleFavorite={toggleFavorite}
+                        onSelect={setSelectedId}
+                      />
+                    ))}
+                  </div>
+                  {hasMore && (
+                    <div ref={sentinelRef} className="loading-more">
+                      <Pokeball size={26} spinning />
+                      {t('results.loadingMore')}
+                    </div>
+                  )}
+                </>
               )}
-            </>
-          )}
-        </main>
+            </main>
+          </>
+        )}
 
         <footer className="footer">
           {footerBefore}
@@ -173,7 +179,7 @@ export default function App() {
         </footer>
       </div>
 
-      {selectedId && (
+      {view === 'pokedex' && selectedId && (
         <DetailModal
           id={selectedId}
           isFavorite={favorites.has(selectedId)}

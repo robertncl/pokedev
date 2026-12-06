@@ -2,7 +2,7 @@ import { TYPE_COLORS, TYPES } from '../constants.js';
 import { useI18n } from '../i18n/index.js';
 import { CheckIcon } from './Icons.jsx';
 
-function Chip({ checked, onClick, color, children }) {
+export function Chip({ checked, onClick, color, children }) {
   return (
     <label className={color ? 'chip' : 'chip all'} style={color ? { '--chip-color': color } : undefined}>
       <input type="checkbox" className="chip-input" checked={checked} onChange={onClick} />

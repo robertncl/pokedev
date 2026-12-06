@@ -37,6 +37,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
+  window.location.hash = '';
   vi.unstubAllGlobals();
   await act(() => setLocale('en'));
 });
@@ -219,5 +220,68 @@ describe('App', () => {
     const { getByText } = render(<App />);
     act(() => observers.at(-1).callback([{ isIntersecting: false }]));
     expect(getByText('Showing 24 of 30 Pokémon')).toBeInTheDocument();
+  });
+
+  describe('shop', () => {
+    // Clicking a nav link changes the hash; jsdom fires hashchange a moment later.
+    const openShop = async (utils) => {
+      await userEvent.click(utils.getByRole('link', { name: 'Shop' }));
+      await waitFor(() => expect(utils.getByRole('link', { name: 'Shop' })).toHaveAttribute('aria-current', 'page'));
+    };
+
+    it('switches between the Pokédex and the shop from the header', async () => {
+      const utils = render(<App />);
+      expect(utils.getByRole('link', { name: 'Pokédex' })).toHaveAttribute('aria-current', 'page');
+
+      await openShop(utils);
+      expect(utils.getByText(/^Showing 24 of \d+ products$/)).toBeInTheDocument();
+      expect(utils.queryByText('Showing 24 of 30 Pokémon')).not.toBeInTheDocument();
+      expect(utils.queryByTitle('Show favorites only')).not.toBeInTheDocument();
+
+      await userEvent.click(utils.getByRole('link', { name: 'Pokédex' }));
+      await waitFor(() => expect(utils.getByText('Showing 24 of 30 Pokémon')).toBeInTheDocument());
+    });
+
+    it('opens on the shop when the URL says so', () => {
+      window.location.hash = '#shop';
+      const { getByRole } = render(<App />);
+      expect(getByRole('link', { name: 'Shop' })).toHaveAttribute('aria-current', 'page');
+    });
+
+    it('searches products from the header, keeping the Pokédex search separate', async () => {
+      const utils = render(<App />);
+      await userEvent.type(searchBox(utils), 'char');
+      await openShop(utils);
+
+      const shopSearch = utils.getByLabelText('Search products by name or SKU');
+      expect(shopSearch).toHaveValue('');
+      await userEvent.type(shopSearch, 'PDV-SLD-EMT');
+      await waitFor(() => expect(utils.getByText('Showing 4 of 4 products')).toBeInTheDocument());
+
+      await userEvent.click(utils.getByRole('link', { name: 'Pokédex' }));
+      await waitFor(() => expect(searchBox(utils)).toHaveValue('char'));
+    });
+
+    it('counts cart items in the header', async () => {
+      const utils = render(<App />);
+      expect(utils.getByRole('link', { name: 'Items in cart: 0' })).toBeInTheDocument();
+      await openShop(utils);
+      await userEvent.type(utils.getByLabelText('Search products by name or SKU'), 'PDV-SLD-EMT-BP');
+      const add = await utils.findByRole('button', { name: 'Add to cart', description: 'Ember Tides Booster Pack' });
+      await userEvent.click(add);
+      await userEvent.click(add);
+      expect(utils.getByRole('link', { name: 'Items in cart: 2' })).toBeInTheDocument();
+    });
+
+    it('closes the detail view when leaving the Pokédex', async () => {
+      const utils = render(<App />);
+      await userEvent.click(utils.getByRole('button', { name: 'View details for Bulbasaur' }));
+      expect(utils.getByRole('dialog')).toBeInTheDocument();
+      act(() => {
+        window.location.hash = '#shop';
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      });
+      expect(utils.queryByRole('dialog')).not.toBeInTheDocument();
+    });
   });
 });
