@@ -115,12 +115,14 @@ describe('Header', () => {
     expect(queryByTitle('Show favorites only')).not.toBeInTheDocument();
   });
 
-  it('shows how many items are in the cart', () => {
-    const { getByRole, getByText, queryByText, rerenderWith } = setup({ cartCount: 0 });
-    expect(getByRole('link', { name: 'Items in cart: 0' })).toHaveAttribute('href', '#shop');
+  it('shows how many items are in the cart, and opens it', async () => {
+    const onOpenCart = vi.fn();
+    const { getByRole, getByText, queryByText, rerenderWith } = setup({ cartCount: 0, onOpenCart });
+    expect(getByRole('button', { name: 'Items in cart: 0' })).toHaveAttribute('title', 'Open cart');
     expect(queryByText('0')).not.toBeInTheDocument();
     rerenderWith({ cartCount: 7 });
-    expect(getByRole('link', { name: 'Items in cart: 7' })).toBeInTheDocument();
     expect(getByText('7')).toBeInTheDocument();
+    await userEvent.click(getByRole('button', { name: 'Items in cart: 7' }));
+    expect(onOpenCart).toHaveBeenCalled();
   });
 });

@@ -264,13 +264,29 @@ describe('App', () => {
 
     it('counts cart items in the header', async () => {
       const utils = render(<App />);
-      expect(utils.getByRole('link', { name: 'Items in cart: 0' })).toBeInTheDocument();
+      expect(utils.getByRole('button', { name: 'Items in cart: 0' })).toBeInTheDocument();
       await openShop(utils);
       await userEvent.type(utils.getByLabelText('Search products by name or SKU'), 'PDV-SLD-EMT-BP');
       const add = await utils.findByRole('button', { name: 'Add to cart', description: 'Ember Tides Booster Pack' });
       await userEvent.click(add);
       await userEvent.click(add);
-      expect(utils.getByRole('link', { name: 'Items in cart: 2' })).toBeInTheDocument();
+      expect(utils.getByRole('button', { name: 'Items in cart: 2' })).toBeInTheDocument();
+    });
+
+    it('opens the cart from the header and checks out a demo order', async () => {
+      localStorage.setItem('pokedev-cart', JSON.stringify([['PDV-SLD-EMT-BP', 2]]));
+      const utils = render(<App />);
+      await userEvent.click(utils.getByRole('button', { name: 'Items in cart: 2' }));
+      const dialog = utils.getByRole('dialog', { name: 'Your cart' });
+      expect(dialog).toHaveTextContent('Ember Tides Booster Pack');
+
+      await userEvent.click(utils.getByRole('button', { name: 'Checkout' }));
+      await userEvent.click(utils.getByRole('button', { name: 'Place demo order' }));
+      expect(utils.getByRole('dialog', { name: 'Order placed' })).toHaveTextContent(/Demo order PDV-\w{8} is confirmed/);
+      expect(utils.getByRole('button', { name: 'Items in cart: 0' })).toBeInTheDocument();
+
+      await userEvent.click(utils.getByRole('button', { name: 'Continue shopping' }));
+      await waitFor(() => expect(utils.queryByRole('dialog')).not.toBeInTheDocument());
     });
 
     it('closes the detail view when leaving the Pokédex', async () => {

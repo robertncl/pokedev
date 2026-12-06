@@ -1501,6 +1501,235 @@ a.icon-button {
   padding-block: var(--acme-space-8);
 }
 
+/* ---------- cart & demo checkout ---------- */
+
+.cart-modal {
+  width: 600px;
+
+  & .modal-title {
+    font-size: var(--acme-text-2xl);
+
+    /* Focused to orient screen readers on each step; it isn't a control. */
+    &:focus {
+      outline: none;
+    }
+  }
+}
+
+.cart-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--acme-space-4);
+
+  & .shop-notice {
+    margin: 0;
+  }
+}
+
+.cart-lines {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  /* Wider screens: one row per line, with columns shared across lines so
+     the steppers and totals line up. */
+  @media (min-width: 36em) {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto auto;
+  }
+}
+
+.cart-line {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'thumb info total'
+    'thumb controls controls';
+  align-items: center;
+  gap: var(--acme-space-2) var(--acme-space-4);
+  padding-block: var(--acme-space-4);
+  border-bottom: 1px solid var(--acme-color-border);
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  /* The subtotal's rule follows. */
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  @media (min-width: 36em) {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    grid-template-areas: 'thumb info controls total';
+  }
+}
+
+.cart-thumb {
+  grid-area: thumb;
+  aspect-ratio: 1;
+
+  & .sprite {
+    width: 88%;
+    height: 88%;
+  }
+}
+
+.cart-line-info {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cart-line-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cart-line-each {
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-xs);
+}
+
+.cart-line-controls {
+  grid-area: controls;
+  display: flex;
+  align-items: center;
+  gap: var(--acme-space-3);
+  font-size: var(--acme-text-sm);
+}
+
+.cart-line-total {
+  grid-area: total;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--acme-space-1);
+
+  & .icon-button {
+    font-size: var(--acme-text-md);
+    font-weight: 600;
+  }
+
+  & .icon-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.stepper-value {
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: center;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--acme-space-2);
+  margin: 0;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--acme-space-4);
+  color: var(--acme-color-text-muted);
+  font-variant-numeric: tabular-nums;
+
+  & dd {
+    margin: 0;
+    color: var(--acme-color-text);
+  }
+
+  &.total {
+    padding-top: var(--acme-space-2);
+    border-top: 1px solid var(--acme-color-border);
+    color: var(--acme-color-text);
+    font-size: var(--acme-text-lg);
+    font-weight: 600;
+  }
+}
+
+.cart-hint {
+  font-size: var(--acme-text-sm);
+}
+
+.shipping {
+  display: flex;
+  flex-direction: column;
+  gap: var(--acme-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  & legend {
+    margin-bottom: var(--acme-space-2);
+    padding: 0;
+  }
+}
+
+.shipping-option {
+  display: flex;
+  align-items: center;
+  gap: var(--acme-space-3);
+  padding: var(--acme-space-3) var(--acme-space-4);
+  border: 1px solid var(--acme-color-border-control);
+  border-radius: var(--acme-radius-md);
+  font-size: var(--acme-text-sm);
+  cursor: pointer;
+
+  &:has(input:checked) {
+    border-color: var(--acme-color-selected-border);
+    background: var(--acme-color-selected-soft);
+  }
+
+  & input {
+    margin: 0;
+  }
+}
+
+.shipping-price {
+  margin-inline-start: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cart-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--acme-space-3);
+}
+
+.cart-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--acme-space-4);
+  padding-block: var(--acme-space-6);
+  text-align: center;
+
+  & .summary {
+    align-self: stretch;
+  }
+}
+
+a.button {
+  text-decoration: none;
+}
+
 /* ---------- reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
