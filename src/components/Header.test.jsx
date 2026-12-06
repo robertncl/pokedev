@@ -98,4 +98,29 @@ describe('Header', () => {
     // The system scheme is light in jsdom, so the toggle switches to dark.
     expect(document.querySelector('meta[name="color-scheme"]').content).toBe('dark');
   });
+
+  it('links to the Pokédex and the shop, marking the current page', () => {
+    const { getByRole, rerenderWith } = setup();
+    expect(getByRole('navigation', { name: 'Sections' })).toBeInTheDocument();
+    expect(getByRole('link', { name: 'Pokédex' })).toHaveAttribute('aria-current', 'page');
+    expect(getByRole('link', { name: 'Shop' })).toHaveAttribute('href', '#shop');
+    expect(getByRole('link', { name: 'Shop' })).not.toHaveAttribute('aria-current');
+    rerenderWith({ view: 'shop' });
+    expect(getByRole('link', { name: 'Shop' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('searches products and hides the favorites filter in the shop', () => {
+    const { getByLabelText, queryByTitle } = setup({ view: 'shop' });
+    expect(getByLabelText('Search products by name or SKU')).toHaveAttribute('placeholder', 'Search products or SKU…');
+    expect(queryByTitle('Show favorites only')).not.toBeInTheDocument();
+  });
+
+  it('shows how many items are in the cart', () => {
+    const { getByRole, getByText, queryByText, rerenderWith } = setup({ cartCount: 0 });
+    expect(getByRole('link', { name: 'Items in cart: 0' })).toHaveAttribute('href', '#shop');
+    expect(queryByText('0')).not.toBeInTheDocument();
+    rerenderWith({ cartCount: 7 });
+    expect(getByRole('link', { name: 'Items in cart: 7' })).toBeInTheDocument();
+    expect(getByText('7')).toBeInTheDocument();
+  });
 });

@@ -293,7 +293,7 @@ a {
 
 /* Negative tracking breaks up connected scripts (Arabic letters, the headline
    of Devanagari and Bengali). */
-:is(:lang(ar), :lang(hi), :lang(bn)) :is(.brand-title, .modal-title, .card-name, .button, .fact-value) {
+:is(:lang(ar), :lang(hi), :lang(bn)) :is(.brand-title, .modal-title, .card-name, .product-name, .button, .fact-value) {
   letter-spacing: normal;
 }
 
@@ -1300,6 +1300,205 @@ a {
   to {
     transform: rotate(360deg);
   }
+}
+
+/* ---------- page nav ---------- */
+
+/* Pokédex | Shop: a segmented control. */
+.view-nav {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--acme-color-border);
+  border-radius: var(--acme-radius-md);
+  background: var(--acme-color-surface);
+
+  /* Phones: its own row, under the brand and actions. */
+  @media (max-width: 47.99em) {
+    order: 2;
+  }
+}
+
+.view-link {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding-inline: var(--acme-space-3);
+  border-radius: var(--acme-radius-sm);
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--acme-color-text);
+  }
+
+  &[aria-current='page'] {
+    background: var(--acme-color-surface-raised);
+    box-shadow: var(--acme-shadow-sm);
+    color: var(--acme-color-text);
+  }
+}
+
+/* Header buttons that are links. */
+a.icon-button {
+  text-decoration: none;
+}
+
+/* ---------- shop ---------- */
+
+.button[data-variant='primary'] {
+  border-color: var(--acme-color-primary);
+  background: var(--acme-color-primary);
+  color: var(--acme-color-on-primary);
+
+  &:active {
+    background: var(--acme-color-primary-active);
+  }
+}
+
+@media (hover: hover) {
+  .button[data-variant='primary']:not(:disabled):hover {
+    border-color: var(--acme-color-primary-hover);
+    background: var(--acme-color-primary-hover);
+  }
+}
+
+.button:disabled {
+  border-color: var(--acme-color-border);
+  background: var(--acme-color-surface-hover);
+  box-shadow: none;
+  color: var(--acme-color-text-subtle);
+  cursor: not-allowed;
+}
+
+.shop-notice {
+  margin-bottom: var(--acme-space-6);
+  padding: var(--acme-space-3) var(--acme-space-4);
+  border: 1px solid var(--acme-color-selected-border);
+  border-radius: var(--acme-radius-md);
+  background: var(--acme-color-selected-soft);
+  color: var(--acme-color-text);
+  font-size: var(--acme-text-sm);
+}
+
+.shop-filters {
+  gap: var(--acme-space-4);
+}
+
+.shop-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--acme-space-3);
+}
+
+.shop-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--acme-space-3);
+}
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--acme-space-2);
+}
+
+.select {
+  height: 32px;
+  padding-inline: var(--acme-space-2);
+  border: 1px solid var(--acme-color-border-control);
+  border-radius: var(--acme-radius-md);
+  background: var(--acme-color-surface-raised);
+  color: var(--acme-color-text);
+  font-size: var(--acme-text-sm);
+}
+
+.product {
+  & .dish {
+    position: relative;
+  }
+
+  & .card-body {
+    flex: 1;
+  }
+
+  & .button {
+    width: 100%;
+    margin-top: auto;
+  }
+}
+
+.product-tag {
+  position: absolute;
+  top: var(--acme-space-2);
+  inset-inline-start: var(--acme-space-2);
+  padding: 2px var(--acme-space-2);
+  border: 1px solid var(--acme-color-border);
+  border-radius: var(--acme-radius-sm);
+  background: var(--acme-color-surface-raised);
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-xs);
+  font-weight: 500;
+}
+
+.product-name {
+  font-size: var(--acme-text-md);
+  font-weight: 600;
+  line-height: var(--acme-leading-snug);
+  letter-spacing: var(--acme-tracking-snug);
+  overflow-wrap: anywhere;
+}
+
+.product-detail {
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-xs);
+}
+
+.product-buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--acme-space-1) var(--acme-space-2);
+}
+
+.product-price {
+  font-size: var(--acme-text-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.stock {
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-xs);
+  font-weight: 500;
+
+  &[data-level='low'] {
+    color: var(--acme-color-mark);
+  }
+
+  &[data-level='out'] {
+    color: var(--acme-color-text-subtle);
+  }
+}
+
+/* Keeps its line even when empty, so cards in a row stay aligned. */
+.product-in-cart {
+  min-height: 1lh;
+  color: var(--acme-color-selected);
+  font-size: var(--acme-text-xs);
+  font-weight: 500;
+  text-align: center;
+}
+
+.show-more {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--acme-space-8);
 }
 
 /* ---------- reduced motion ---------- */

@@ -1,7 +1,8 @@
 import { toggleColorScheme } from '../colorScheme.js';
 import { setLocale, useI18n } from '../i18n/index.js';
 import { LOCALES } from '../i18n/locales.js';
-import { CloseIcon, GlobeIcon, HeartIcon, MoonIcon, SearchIcon, SunIcon } from './Icons.jsx';
+import { viewHref } from '../view.js';
+import { CartIcon, CloseIcon, GlobeIcon, HeartIcon, MoonIcon, SearchIcon, SunIcon } from './Icons.jsx';
 import Pokeball from './Pokeball.jsx';
 
 // A native <select> laid invisibly over a compact button, so it opens the
@@ -31,7 +32,23 @@ function LanguagePicker() {
   );
 }
 
+// Links between the two pages; see ../view.js.
+function ViewNav({ view }) {
+  const { t } = useI18n();
+  return (
+    <nav className="view-nav" aria-label={t('nav.label')}>
+      {['pokedex', 'shop'].map((id) => (
+        <a key={id} className="view-link" href={viewHref(id)} aria-current={view === id ? 'page' : undefined}>
+          {t(`nav.${id}`)}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
 export default function Header({
+  view = 'pokedex',
+  cartCount = 0,
   search,
   onSearchChange,
   searchRef,
@@ -40,6 +57,7 @@ export default function Header({
   favoriteCount,
 }) {
   const { t, formatNumber } = useI18n();
+  const shop = view === 'shop';
   return (
     <header className="header">
       <div className="header-inner">
@@ -49,6 +67,8 @@ export default function Header({
           <p className="brand-tagline">{t('header.eyebrow')}</p>
         </div>
 
+        <ViewNav view={view} />
+
         <div className="search">
           <SearchIcon className="search-icon" size={18} />
           <input
@@ -57,8 +77,8 @@ export default function Header({
             type="search"
             value={search}
             onChange={(e) => onSearchChange(e.currentTarget.value)}
-            placeholder={t('search.placeholder')}
-            aria-label={t('search.label')}
+            placeholder={t(shop ? 'shop.searchPlaceholder' : 'search.placeholder')}
+            aria-label={t(shop ? 'shop.searchLabel' : 'search.label')}
             autoComplete="off"
             spellCheck={false}
           />
@@ -76,18 +96,36 @@ export default function Header({
         </div>
 
         <div className="header-actions">
+          {!shop && (
+            <span className="indicator-anchor">
+              <button
+                type="button"
+                className="icon-button lg"
+                data-variant={showFavorites ? 'filled' : 'default'}
+                onClick={onToggleFavorites}
+                aria-pressed={showFavorites}
+                title={t(showFavorites ? 'favorites.showAll' : 'favorites.showOnly')}
+              >
+                <HeartIcon filled={showFavorites} size={20} />
+              </button>
+              {favoriteCount > 0 && <span className="indicator">{formatNumber(favoriteCount)}</span>}
+            </span>
+          )}
           <span className="indicator-anchor">
-            <button
-              type="button"
+            <a
               className="icon-button lg"
-              data-variant={showFavorites ? 'filled' : 'default'}
-              onClick={onToggleFavorites}
-              aria-pressed={showFavorites}
-              title={t(showFavorites ? 'favorites.showAll' : 'favorites.showOnly')}
+              data-variant="default"
+              href={viewHref('shop')}
+              aria-label={t('cart.status', { count: formatNumber(cartCount) })}
+              title={t('cart.status', { count: formatNumber(cartCount) })}
             >
-              <HeartIcon filled={showFavorites} size={20} />
-            </button>
-            {favoriteCount > 0 && <span className="indicator">{formatNumber(favoriteCount)}</span>}
+              <CartIcon size={20} />
+            </a>
+            {cartCount > 0 && (
+              <span className="indicator" aria-hidden="true">
+                {formatNumber(cartCount)}
+              </span>
+            )}
           </span>
           <LanguagePicker />
           {/* Both icons are rendered; CSS shows the one for the scheme in use. */}
