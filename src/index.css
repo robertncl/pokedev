@@ -614,6 +614,17 @@ a {
   white-space: nowrap;
   transition: border-color var(--acme-duration-fast) var(--acme-ease-out);
 
+  /* Phones: just the globe, so the actions fit beside the brand. */
+  @media (max-width: 35.99em) {
+    justify-content: center;
+    width: 40px;
+    padding-inline: 0;
+
+    & .language-name {
+      display: none;
+    }
+  }
+
   &:has(.language-select:focus-visible) {
     outline: 2px solid var(--acme-color-focus);
     outline-offset: 2px;
