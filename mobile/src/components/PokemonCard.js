@@ -1,10 +1,13 @@
+import { memo } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import { artworkUrl, formatName, padId } from '../constants.js';
 import { font, FONTS, RADIUS, SPACE, TEXT, useTheme } from '../theme.js';
 import IconButton from './IconButton.js';
 import TypeBadge from './TypeBadge.js';
 
-export default function PokemonCard({ pokemon, isFavorite, onToggleFavorite, onPress }) {
+// Memoized: the grid re-renders on every keystroke in the search box, so give
+// it stable handlers. `onPress` receives the Pokémon.
+function PokemonCard({ pokemon, isFavorite, onToggleFavorite, onPress }) {
   const { colors } = useTheme();
   const { id, name, types, sprites } = pokemon;
   const label = formatName(name);
@@ -15,7 +18,7 @@ export default function PokemonCard({ pokemon, isFavorite, onToggleFavorite, onP
   return (
     <View style={{ flex: 1 }}>
       <Pressable
-        onPress={onPress}
+        onPress={() => onPress(pokemon)}
         accessibilityRole="button"
         accessibilityLabel={`View details for ${label}`}
         style={({ pressed }) => ({
@@ -68,3 +71,5 @@ export default function PokemonCard({ pokemon, isFavorite, onToggleFavorite, onP
     </View>
   );
 }
+
+export default memo(PokemonCard);

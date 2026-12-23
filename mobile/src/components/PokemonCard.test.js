@@ -33,7 +33,7 @@ describe('PokemonCard', () => {
       <PokemonCard pokemon={pokemon} isFavorite={false} onToggleFavorite={() => {}} onPress={onPress} />
     );
     await fireEvent.press(getByLabelText('View details for Pikachu'));
-    expect(onPress).toHaveBeenCalled();
+    expect(onPress).toHaveBeenCalledWith(pokemon);
   });
 
   it('calls onToggleFavorite with the pokemon id and shows filled heart when favorited', async () => {
