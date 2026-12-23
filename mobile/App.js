@@ -143,7 +143,7 @@ function Dex() {
     const missing = slice.filter((p) => !details[p.id]);
     if (missing.length === 0) return;
     let cancelled = false;
-    Promise.all(missing.map((p) => fetchPokemon(p.name).then((d) => [p.id, d], () => null))).then((pairs) => {
+    Promise.all(missing.map((p) => fetchPokemon(p.id).then((d) => [p.id, d], () => null))).then((pairs) => {
       if (cancelled) return;
       const loaded = pairs.filter(Boolean);
       if (loaded.length) setDetails((prev) => ({ ...prev, ...Object.fromEntries(loaded) }));

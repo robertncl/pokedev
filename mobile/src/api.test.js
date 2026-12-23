@@ -48,12 +48,31 @@ describe('fetchIndex', () => {
 });
 
 describe('fetchPokemon', () => {
-  it('fetches and returns pokemon JSON by id or name', async () => {
+  it('fetches a pokemon and keeps only the fields the app shows', async () => {
     const { fetchPokemon } = await freshApi();
-    fetch.mockResolvedValue(jsonResponse({ id: 25, name: 'pikachu' }));
-    const result = await fetchPokemon('pikachu');
-    expect(result).toEqual({ id: 25, name: 'pikachu' });
-    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/pokemon/pikachu'));
+    const shown = {
+      id: 25,
+      name: 'pikachu',
+      height: 4,
+      weight: 60,
+      base_experience: 112,
+      species: { name: 'pikachu', url: 'https://pokeapi.co/api/v2/pokemon-species/25/' },
+      types: [{ slot: 1, type: { name: 'electric' } }],
+      abilities: [{ ability: { name: 'static' }, is_hidden: false, slot: 1 }],
+      stats: [{ base_stat: 35, stat: { name: 'hp' } }],
+    };
+    const artwork = { front_default: 'art.png', front_shiny: 'shiny.png' };
+    fetch.mockResolvedValue(
+      jsonResponse({
+        ...shown,
+        moves: [{ move: { name: 'thunder' } }],
+        game_indices: [{}],
+        sprites: { front_default: 'small.png', versions: {}, other: { home: {}, 'official-artwork': artwork } },
+      })
+    );
+    const result = await fetchPokemon(25);
+    expect(result).toStrictEqual({ ...shown, sprites: { other: { 'official-artwork': artwork } } });
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/pokemon/25'));
   });
 
   it('dedupes concurrent requests for the same URL', async () => {
@@ -70,7 +89,7 @@ describe('fetchPokemon', () => {
 
     fetch.mockResolvedValueOnce(jsonResponse({ id: 1, name: 'missingno' }));
     const result = await fetchPokemon('missingno');
-    expect(result).toEqual({ id: 1, name: 'missingno' });
+    expect(result).toMatchObject({ id: 1, name: 'missingno' });
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 });
