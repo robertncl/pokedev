@@ -4,7 +4,7 @@ import { getPokemon } from '../data.js';
 import { useI18n } from '../i18n/index.js';
 import { normalize } from '../search.js';
 import { addToCart, useCart } from '../shop/cart.js';
-import { CATALOG, CATEGORIES, getSet } from '../shop/catalog.js';
+import { CATEGORIES, getCatalog, getSet } from '../shop/catalog.js';
 import { productName } from '../shop/labels.js';
 import Pokeball from './Pokeball.jsx';
 import ProductCard from './ProductCard.jsx';
@@ -28,7 +28,7 @@ export default function Shop({ search, onClearSearch }) {
   // the English Pokémon name, the SKU and the set name.
   const products = useMemo(
     () =>
-      CATALOG.map((product) => {
+      getCatalog().map((product) => {
         const name = productName(product, i18n);
         const extra = [formatName(getPokemon(product.pokemonId).name), product.sku, getSet(product.set)?.name ?? ''];
         return { product, name, key: [name, ...extra].map(normalize).join('\n') };

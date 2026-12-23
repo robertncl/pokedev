@@ -11,7 +11,9 @@ import {
   summarizeCart,
   useCart,
 } from './cart.js';
-import { CATALOG, getProduct } from './catalog.js';
+import { getCatalog, getProduct } from './catalog.js';
+
+const CATALOG = getCatalog();
 
 // Products with known stock, picked from the generated catalog.
 const plenty = CATALOG.find((p) => p.stock > MAX_PER_LINE);

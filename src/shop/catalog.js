@@ -9,7 +9,8 @@ import POKEDEX from '../data/pokedex.json';
 //
 // Everything is generated from a fixed seed, so the catalog is the same on
 // every load. The prerendered page and the hydrated app agree on it, and
-// tests can rely on it.
+// tests can rely on it. It's generated on first use, so visits that never
+// touch the shop don't pay for it.
 
 // Display labels for categories, kinds and rarities are `shop.*` messages
 // (src/i18n/messages/), keyed by these ids.
@@ -168,11 +169,14 @@ function generate() {
   return products.map((product) => Object.freeze({ ...product, rank: order.get(product.sku) }));
 }
 
-export const CATALOG = Object.freeze(generate());
+let catalog;
+export const getCatalog = () => (catalog ??= Object.freeze(generate()));
 
-const bySku = new Map(CATALOG.map((product) => [product.sku, product]));
-
-export const getProduct = (sku) => bySku.get(sku);
+let bySku;
+export function getProduct(sku) {
+  bySku ??= new Map(getCatalog().map((product) => [product.sku, product]));
+  return bySku.get(sku);
+}
 
 export const getSet = (code) => SETS.find((set) => set.code === code);
 
