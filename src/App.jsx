@@ -35,25 +35,26 @@ export default function App() {
   const sentinelRef = useRef(null);
 
   // Names match in the current language and in English. A query can't
-  // contain the newline, so a match never spans both.
-  const searchKeys = useMemo(
-    () => new Map(POKEDEX.map((p) => [p.id, `${normalize(i18n.pokemonName(p))}\n${normalize(p.name)}`])),
-    [i18n]
-  );
+  // contain the newline, so a match never spans both. Built on the first
+  // search in a language, to keep the work out of startup.
+  const getSearchKeys = useMemo(() => {
+    let keys;
+    return () =>
+      (keys ??= new Map(POKEDEX.map((p) => [p.id, `${normalize(i18n.pokemonName(p))}\n${normalize(p.name)}`])));
+  }, [i18n]);
 
   // Only a dependency while filtering by favorites, so toggling a heart
   // otherwise leaves the list (and every other card) untouched.
   const favoritesFilter = showFavorites ? favorites : null;
-  const visible = useMemo(
-    () =>
-      POKEDEX.filter(
-        (p) =>
-          (!selectedType || p.types.includes(selectedType)) &&
-          (!favoritesFilter || favoritesFilter.has(p.id)) &&
-          (!query || searchKeys.get(p.id).includes(query) || String(p.id) === query)
-      ),
-    [selectedType, favoritesFilter, query, searchKeys]
-  );
+  const visible = useMemo(() => {
+    const searchKeys = query ? getSearchKeys() : null;
+    return POKEDEX.filter(
+      (p) =>
+        (!selectedType || p.types.includes(selectedType)) &&
+        (!favoritesFilter || favoritesFilter.has(p.id)) &&
+        (!searchKeys || searchKeys.get(p.id).includes(query) || String(p.id) === query)
+    );
+  }, [selectedType, favoritesFilter, query, getSearchKeys]);
   const slice = useMemo(() => visible.slice(0, page * PAGE_SIZE), [visible, page]);
   const hasMore = slice.length < visible.length;
 
