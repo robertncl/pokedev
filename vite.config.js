@@ -4,11 +4,13 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { addCsp } from './scripts/csp.js';
 
 // Builds the client, then a server bundle of src/entry-server.jsx, and uses it
 // to render the initial view (header, filters, first page of the grid) into
 // dist/index.html. The small stylesheet is inlined too, so the page paints,
-// artwork included, before any JavaScript arrives; main.jsx hydrates it.
+// artwork included, before any JavaScript arrives; main.jsx hydrates it. The
+// finished page gets a Content Security Policy (see scripts/csp.js).
 async function buildAndPrerender(builder) {
   const { client, ssr } = builder.environments;
   await builder.build(client);
@@ -32,7 +34,7 @@ async function buildAndPrerender(builder) {
     await rm(cssFile);
   }
 
-  await writeFile(htmlFile, html);
+  await writeFile(htmlFile, addCsp(html));
   await rm(ssrDir, { recursive: true, force: true });
 }
 
@@ -54,7 +56,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.js',
-    include: ['src/**/*.{test,spec}.{js,jsx}'],
+    include: ['{src,scripts}/**/*.{test,spec}.{js,jsx}'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],

@@ -33,6 +33,10 @@ npm test         # run the test suite
 - **No UI framework.** Plain CSS (`src/index.css`) built on the ACME design system's tokens, and inline SVG icons; the detail view is a native `<dialog>`. Fonts are self-hosted with a metric-matched fallback so the font swap doesn't shift the layout.
 - **Cheap long lists.** Cards past the first page use `content-visibility: auto`, and cards are memoized so typing or favoriting doesn't re-render the grid.
 
+## Security
+
+The build adds a Content Security Policy to `index.html` (`scripts/csp.js`): scripts only from the site itself, plus the inline theme script by hash. If you load something from a new origin, add it there; the dev server doesn't apply the policy, so check with `npm run build && npm run preview`. When hosting, also send `frame-ancestors 'none'` as a response header, since a `<meta>` policy can't set it.
+
 ## Languages
 
 UI strings live in `src/i18n/messages/<locale>.js`, one file per language in `src/i18n/locales.js`; English is bundled and the rest are loaded when picked. Pokémon, ability and type names, genus and Pokédex entries use the official translations from PokéAPI for the languages the games ship in (Japanese, Korean, Chinese, French, German, Spanish, Italian). The other languages show the English Pokémon names, as the games do in those regions, with translated type and stat names. Search matches both the localized and the English name, ignoring accents and hiragana/katakana.
@@ -60,6 +64,7 @@ Current versions of Chrome, Edge, Firefox, and Safari (16.4+, for AVIF thumbnail
 ```
 scripts/
   build-data.mjs     # PokéAPI → static data snapshot + thumbnails
+  csp.js             # Content Security Policy added at build time
 src/
   data/pokedex.json  # generated grid index
   data/locales/      # generated Pokémon and ability names per language
