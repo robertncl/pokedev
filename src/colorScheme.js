@@ -11,8 +11,16 @@ const meta = () => document.querySelector('meta[name="color-scheme"]');
 const systemScheme = () => (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 const isScheme = (value) => value === 'light' || value === 'dark';
 
+// The browser UI color (<meta name="theme-color">, one per scheme) follows
+// along: an override turns its scheme's tag on and the other one off.
 function apply(override) {
-  meta().content = isScheme(override) ? override : 'light dark';
+  const forced = isScheme(override);
+  meta().content = forced ? override : 'light dark';
+  for (const themeColor of document.querySelectorAll('meta[name="theme-color"]')) {
+    const { scheme } = themeColor.dataset;
+    if (forced) themeColor.media = scheme === override ? 'all' : 'not all';
+    else themeColor.media = `(prefers-color-scheme: ${scheme})`;
+  }
 }
 
 // Switches to the opposite of what's on screen. Switching back to the system

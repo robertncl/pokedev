@@ -64,6 +64,32 @@ describe('toggleColorScheme', () => {
   });
 });
 
+describe('theme-color', () => {
+  const mediaOf = () => [...document.querySelectorAll('meta[name="theme-color"]')].map((tag) => tag.media);
+
+  beforeEach(() => {
+    for (const scheme of ['light', 'dark']) {
+      const tag = document.createElement('meta');
+      tag.name = 'theme-color';
+      tag.dataset.scheme = scheme;
+      tag.media = `(prefers-color-scheme: ${scheme})`;
+      document.head.append(tag);
+    }
+  });
+
+  afterEach(() => {
+    document.querySelectorAll('meta[name="theme-color"]').forEach((tag) => tag.remove());
+  });
+
+  it('follows an override, then the system again once it is cleared', () => {
+    systemPrefers('light');
+    toggleColorScheme();
+    expect(mediaOf()).toEqual(['not all', 'all']);
+    toggleColorScheme();
+    expect(mediaOf()).toEqual(['(prefers-color-scheme: light)', '(prefers-color-scheme: dark)']);
+  });
+});
+
 describe('syncColorSchemeAcrossTabs', () => {
   it('applies overrides set or cleared in another tab', () => {
     const stop = syncColorSchemeAcrossTabs();
