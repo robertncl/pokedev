@@ -1508,7 +1508,7 @@ a.icon-button {
   font-weight: 500;
 
   &[data-level='low'] {
-    color: var(--acme-color-mark);
+    color: var(--acme-color-danger);
   }
 
   &[data-level='out'] {
@@ -1758,6 +1758,37 @@ a.icon-button {
 
 a.button {
   text-decoration: none;
+}
+
+/* ---------- forced colors (e.g. Windows high contrast) ---------- */
+
+/* Backgrounds are dropped in this mode, which would hide everything drawn
+   with one: put those back in system colors. */
+@media (forced-colors: active) {
+  .type-dot,
+  .stat-track,
+  .stat-fill,
+  .view-link[aria-current='page'] {
+    forced-color-adjust: none;
+  }
+
+  .stat-track {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .stat-fill {
+    background: CanvasText;
+
+    &[data-highlight] {
+      background: Highlight;
+    }
+  }
+
+  .view-link[aria-current='page'] {
+    background: Highlight;
+    color: HighlightText;
+  }
 }
 
 /* ---------- reduced motion ---------- */
