@@ -102,6 +102,21 @@ describe('fetchSpecies', () => {
   });
 });
 
+describe('links from API responses', () => {
+  it.each([
+    'http://pokeapi.co/api/v2/pokemon-species/25/',
+    'https://pokeapi.co.evil.example/api/v2/pokemon-species/25/',
+    'https://evil.example/https://pokeapi.co/api/v2/',
+    'file:///etc/hosts',
+    undefined,
+  ])('rejects %s without fetching it', async (url) => {
+    const { fetchEvolutionChain, fetchSpecies } = await freshApi();
+    await expect(fetchSpecies(url)).rejects.toThrow('Not a PokéAPI URL');
+    await expect(fetchEvolutionChain(url)).rejects.toThrow('Not a PokéAPI URL');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
 describe('fetchEvolutionChain', () => {
   it('fetches JSON from the given evolution chain URL', async () => {
     const { fetchEvolutionChain } = await freshApi();

@@ -34,6 +34,13 @@ export async function fetchTypeMembers(type) {
   );
 }
 
-export const fetchSpecies = (url) => getJSON(url);
+// These URLs come out of API responses, so make sure they still point at the
+// API before following them.
+async function getLinked(url) {
+  if (typeof url !== 'string' || !url.startsWith(`${API}/`)) throw new Error(`Not a PokéAPI URL: ${url}`);
+  return getJSON(url);
+}
 
-export const fetchEvolutionChain = (url) => getJSON(url);
+export const fetchSpecies = (url) => getLinked(url);
+
+export const fetchEvolutionChain = (url) => getLinked(url);
