@@ -25,6 +25,19 @@ describe('useFavorites', () => {
     await waitFor(() => expect(result.current[0]).toEqual(new Set()));
   });
 
+  it('keeps only valid dex numbers', async () => {
+    await AsyncStorage.setItem('pokedev-favorites', '[1, "2", null, 0, -3, 1.5, 99999, 1025]');
+    const { result } = await renderHook(() => useFavorites());
+    await waitFor(() => expect([...result.current[0]]).toEqual([1, 1025]));
+  });
+
+  it('ignores a stored value that is not a list', async () => {
+    await AsyncStorage.setItem('pokedev-favorites', '"123"');
+    const { result } = await renderHook(() => useFavorites());
+    await act(async () => {});
+    expect(result.current[0]).toEqual(new Set());
+  });
+
   it('toggleFavorite adds an id that is not yet a favorite', async () => {
     const { result } = await renderHook(() => useFavorites());
     await waitFor(() => expect(result.current[0]).toEqual(new Set()));

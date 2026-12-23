@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { MAX_POKEMON } from './constants.js';
 
 const FAVORITES_KEY = 'pokedev-favorites';
 // Favorites are a small external store over localStorage, read with
@@ -8,9 +9,13 @@ const NO_FAVORITES = new Set();
 const listeners = new Set();
 let favorites; // cached snapshot; undefined means "re-read from storage"
 
+// Saved data can be edited or corrupted: keep only real dex numbers.
+const isDexNumber = (id) => Number.isInteger(id) && id >= 1 && id <= MAX_POKEMON;
+
 function readFavorites() {
   try {
-    return new Set(JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]'));
+    const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
+    return new Set(Array.isArray(saved) ? saved.filter(isDexNumber) : []);
   } catch {
     return new Set();
   }
