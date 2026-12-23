@@ -1214,24 +1214,43 @@ a {
 
 /* ---------- evolution chain ---------- */
 
-.evolution {
+/* Stages run left to right; a branched stage (e.g. Eevee's) wraps within its
+   own column. Phones stack the stages, with the arrows pointing down. */
+.evolution,
+.evolution-step {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--acme-space-3);
+
+  @media (max-width: 35.99em) {
+    flex-direction: column;
+  }
 }
 
 .evolution-stage {
   display: flex;
   flex-wrap: wrap;
   gap: var(--acme-space-3);
+
+  @media (max-width: 35.99em) {
+    justify-content: center;
+  }
 }
 
 .evolution-arrow {
+  flex: none;
   color: var(--acme-color-text-subtle);
 
   &:dir(rtl) {
     scale: -1 1;
+  }
+
+  @media (max-width: 35.99em) {
+    rotate: 90deg;
+
+    &:dir(rtl) {
+      scale: none;
+    }
   }
 }
 

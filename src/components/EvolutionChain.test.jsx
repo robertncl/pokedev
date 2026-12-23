@@ -41,6 +41,14 @@ describe('EvolutionChain', () => {
     expect(getByText('Flareon')).toBeInTheDocument();
   });
 
+  it('keeps each arrow with the stage it leads to', () => {
+    const { container } = render(<EvolutionChain levels={charmanderLine} currentId={4} onNavigate={() => {}} />);
+    const steps = [...container.querySelectorAll('.evolution-step')];
+    expect(steps).toHaveLength(3);
+    expect(steps.map((step) => step.querySelectorAll('.evolution-arrow').length)).toEqual([0, 1, 1]);
+    expect(steps.every((step) => step.querySelector('.evolution-stage'))).toBe(true);
+  });
+
   it('marks the current stage as disabled and labels it distinctly', () => {
     const { getByRole } = render(<EvolutionChain levels={charmanderLine} currentId={5} onNavigate={() => {}} />);
     expect(getByRole('button', { name: 'Charmeleon (current)' })).toBeDisabled();
