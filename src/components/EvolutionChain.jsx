@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import { thumbUrl } from '../constants.js';
 import { getPokemon, prefetchDetails } from '../data.js';
 import { useI18n } from '../i18n/index.js';
@@ -14,7 +13,8 @@ export default function EvolutionChain({ levels, currentId, onNavigate }) {
   return (
     <div className="evolution">
       {levels.map((ids, i) => (
-        <Fragment key={i}>
+        // The arrow belongs to the stage it leads to, so wrapping never strands it.
+        <div key={i} className="evolution-step">
           {i > 0 && <ChevronRightIcon className="evolution-arrow" size={22} stroke={2.5} />}
           <div className="evolution-stage">
             {ids.map((id) => {
@@ -38,7 +38,7 @@ export default function EvolutionChain({ levels, currentId, onNavigate }) {
               );
             })}
           </div>
-        </Fragment>
+        </div>
       ))}
     </div>
   );
