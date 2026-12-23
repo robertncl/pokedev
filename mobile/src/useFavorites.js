@@ -1,7 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { MAX_POKEMON } from './constants.js';
 
 const FAVORITES_KEY = 'pokedev-favorites';
+
+// Saved data can be corrupted: keep only real dex numbers.
+const isDexNumber = (id) => Number.isInteger(id) && id >= 1 && id <= MAX_POKEMON;
+
+function parseFavorites(raw) {
+  const saved = JSON.parse(raw);
+  return new Set(Array.isArray(saved) ? saved.filter(isDexNumber) : []);
+}
 
 export function useFavorites() {
   const [favorites, setFavorites] = useState(() => new Set());
@@ -10,7 +19,7 @@ export function useFavorites() {
   useEffect(() => {
     AsyncStorage.getItem(FAVORITES_KEY)
       .then((raw) => {
-        if (raw) setFavorites(new Set(JSON.parse(raw)));
+        if (raw) setFavorites(parseFavorites(raw));
       })
       .catch(() => {})
       .finally(() => {

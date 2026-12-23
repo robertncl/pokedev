@@ -24,6 +24,17 @@ describe('useFavorites', () => {
     expect(result.current[0]).toEqual(new Set());
   });
 
+  it.each([
+    ['[1, "2", null, 0, -3, 1.5, 99999, [4], {"id": 5}, 1025]', [1, 1025]],
+    ['"123"', []],
+    ['{"length": 3}', []],
+    ['null', []],
+  ])('keeps only valid dex numbers from %s', (saved, expected) => {
+    localStorage.setItem('pokedev-favorites', saved);
+    const { result } = renderHook(() => useFavorites());
+    expect([...result.current[0]]).toEqual(expected);
+  });
+
   it('toggleFavorite adds an id that is not yet a favorite', () => {
     const { result } = renderHook(() => useFavorites());
     act(() => result.current[1](25));
