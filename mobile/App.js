@@ -316,7 +316,7 @@ function Dex() {
               pokemon={full}
               isFavorite={favorites.has(item.id)}
               onToggleFavorite={toggleFavorite}
-              onPress={() => setSelected(full)}
+              onPress={setSelected}
             />
           ) : (
             <SkeletonCard />

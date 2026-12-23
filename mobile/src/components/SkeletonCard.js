@@ -1,8 +1,9 @@
+import { memo } from 'react';
 import { View } from 'react-native';
 import { RADIUS, SPACE, useTheme } from '../theme.js';
 
 // Same frame as PokemonCard, so the grid doesn't jump when details arrive.
-export default function SkeletonCard() {
+function SkeletonCard() {
   const { colors } = useTheme();
   const bar = (width, height) => (
     <View style={{ width, height, borderRadius: RADIUS.sm, backgroundColor: colors.surfaceHover }} />
@@ -27,3 +28,5 @@ export default function SkeletonCard() {
     </View>
   );
 }
+
+export default memo(SkeletonCard);

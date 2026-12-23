@@ -19,6 +19,19 @@ const {
   fetchTypeMembers,
 } = require('./src/api.js');
 
+// Counts card renders (each test Pokémon has one type badge).
+const mockBadgeRender = jest.fn();
+jest.mock('./src/components/TypeBadge.js', () => {
+  const TypeBadge = jest.requireActual('./src/components/TypeBadge.js').default;
+  return {
+    __esModule: true,
+    default: (props) => {
+      mockBadgeRender(props.type);
+      return <TypeBadge {...props} />;
+    },
+  };
+});
+
 const index = [
   { name: 'bulbasaur', id: 1 },
   { name: 'charmander', id: 4 },
@@ -99,6 +112,28 @@ describe('App', () => {
     await fireEvent.changeText(getByPlaceholderText('Search name or number…'), 'char');
     await waitFor(() => expect(queryByText('Bulbasaur')).toBeNull(), { timeout: 3000 });
     expect(queryByText('Charmander')).toBeTruthy();
+  });
+
+  it('does not re-render the cards on each keystroke', async () => {
+    fetchIndex.mockResolvedValue(index);
+    const { findByText, getByPlaceholderText, getByDisplayValue } = await render(<App />);
+    await findByText('Bulbasaur');
+
+    mockBadgeRender.mockClear();
+    await fireEvent.changeText(getByPlaceholderText('Search name or number…'), 'b');
+    expect(getByDisplayValue('b')).toBeTruthy();
+    expect(mockBadgeRender).not.toHaveBeenCalled();
+  });
+
+  it('re-renders only the card whose favorite changed', async () => {
+    fetchIndex.mockResolvedValue(index);
+    const { findByText, findByLabelText, getByLabelText } = await render(<App />);
+    await findByText('Bulbasaur');
+
+    mockBadgeRender.mockClear();
+    await fireEvent.press(getByLabelText('Add Bulbasaur to favorites'));
+    await findByLabelText('Remove Bulbasaur from favorites');
+    expect(mockBadgeRender.mock.calls).toEqual([['grass']]);
   });
 
   it('filters the grid by dex number search', async () => {
