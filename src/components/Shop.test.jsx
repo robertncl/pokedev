@@ -2,9 +2,10 @@ import { render, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CART_KEY, MAX_PER_LINE } from '../shop/cart.js';
-import { CATALOG, formatPrice } from '../shop/catalog.js';
+import { formatPrice, getCatalog } from '../shop/catalog.js';
 import Shop from './Shop.jsx';
 
+const CATALOG = getCatalog();
 const IN_STOCK = CATALOG.filter((p) => p.stock > 0).length;
 
 function setup(search = '') {

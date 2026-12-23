@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { formatName } from '../constants.js';
 import { getPokemon } from '../data.js';
-import { CATALOG, getProduct } from './catalog.js';
+import { getCatalog, getProduct } from './catalog.js';
 import en from '../i18n/messages/en.js';
 import { cardDetail, productName } from './labels.js';
+
+const CATALOG = getCatalog();
 
 // A stand-in for useI18n() in English.
 const i18n = {

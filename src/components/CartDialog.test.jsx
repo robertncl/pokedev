@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setLocale } from '../i18n/index.js';
 import { CART_KEY } from '../shop/cart.js';
-import { CATALOG, formatPrice, getProduct } from '../shop/catalog.js';
+import { formatPrice, getCatalog, getProduct } from '../shop/catalog.js';
 import CartDialog from './CartDialog.jsx';
 
 // A booster pack ($4.99) and a booster box ($149.99), both well stocked.
@@ -71,7 +71,7 @@ describe('CartDialog', () => {
   });
 
   it('stops increasing at what is in stock', () => {
-    const low = CATALOG.find((p) => p.stock > 0 && p.stock <= 5);
+    const low = getCatalog().find((p) => p.stock > 0 && p.stock <= 5);
     const { getByRole } = setup([[low.sku, low.stock]]);
     const increase = within(getByRole('listitem')).getByRole('button', { name: 'Increase quantity' });
     expect(increase).toBeDisabled();

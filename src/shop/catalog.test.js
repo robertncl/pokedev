@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { getPokemon } from '../data.js';
-import { CATALOG, CATEGORIES, formatPrice, getProduct, getSet, RARITIES, SETS } from './catalog.js';
+import { CATEGORIES, formatPrice, getCatalog, getProduct, getSet, RARITIES, SETS } from './catalog.js';
+
+const CATALOG = getCatalog();
 
 describe('catalog', () => {
   it('has unique, well-formed SKUs', () => {
