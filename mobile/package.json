@@ -31,9 +31,7 @@
     "@expo/plist": {
       "@xmldom/xmldom": "0.8.15"
     },
-    "plist": {
-      "@xmldom/xmldom": "0.9.12"
-    },
+    "plist": "5.2.2",
     "@istanbuljs/load-nyc-config": {
       "js-yaml": "4.3.2"
     },
