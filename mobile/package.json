@@ -37,7 +37,7 @@
     },
     "react-native": "$react-native",
     "glob": "14.0.7",
-    "minimatch": "11.0.10"
+    "minimatch": "11.0.31"
   },
   "devDependencies": {
     "@react-native/jest-preset": "0.88.2",
